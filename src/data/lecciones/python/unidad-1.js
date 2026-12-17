@@ -112,7 +112,7 @@ const retos = {
   },
   "u1-02-reto": {
     consigna:
-      "Calcula la energía cinética de un cuerpo de 5 kg que se mueve a 4 m/s y muestra el resultado en julios.",
+      "Calcula la energía cinética de un cuerpo de 5 kg que se mueve a 4 m/s y muestra el resultado en joules.",
     pistas: [
       "Define dos variables: masa y rapidez.",
       "La ecuación es Ec = 0.5 × masa × rapidez².",
@@ -366,7 +366,7 @@ export const leccionesUnidad1 = [
           steps(
             "Crea las variables masa = 5.0 y rapidez = 4.0.",
             "Calcula la energía cinética con la ecuación de la lección.",
-            "Muestra el resultado en julios y compruébalo ejecutando tu programa.",
+            "Muestra el resultado en joules y compruébalo ejecutando tu programa.",
           ),
           example(
             "u1-02-reto",
@@ -770,7 +770,7 @@ export const leccionesUnidad1 = [
             "Identifica cuáles son las entradas y su unidad.",
             "Escribe la ecuación de energía potencial.",
             "Convierte las entradas a float.",
-            "Presenta la energía en julios con dos decimales.",
+            "Presenta la energía en joules con dos decimales.",
             "Prueba distintos valores y explica qué ocurre al duplicar la masa o la altura.",
           ),
           example(

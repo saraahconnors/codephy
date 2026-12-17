@@ -1,0 +1,4 @@
+# Scientific checks
+Run from the repository root: `python -m pip install -r tests/requirements.txt`, then `python -m pytest -q tests` (Node.js must be on PATH).
+The exporter reads the current lesson and gallery source. The suite compiles all registered Python snippets and executes ten selected examples in native Python with a noninteractive plotting backend. It does not execute every snippet or certify browser behavior, pedagogy, or experimental validity. Only run trusted repository code: the tests execute selected snippets directly.
+The area test assumes independent input uncertainties; the Hooke data are synthetic. Euler cooling allows 1.3 degrees C for the fixed 1 s step; the oscillator uses absolute tolerances 0.006 m and 0.012 m/s for the default solver. Monte Carlo uses a four-standard-error screening threshold and checks repeatability with the same seed. These are numerical test tolerances, not experimental uncertainties.

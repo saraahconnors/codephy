@@ -1,0 +1,41 @@
+.diagnostico-tarjeta{max-width:850px;margin:1.5rem auto;padding:clamp(1rem,3vw,2rem)}
+.diagnostico-cabecera{display:flex;justify-content:space-between;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem}
+.diagnostico-barra{height:9px;background:rgba(145,145,170,.22);border-radius:100px;overflow:hidden;margin:.5rem 0 1.4rem}
+.diagnostico-barra>div{height:100%;background:#46d0bf;transition:width .2s ease}
+.diagnostico-enunciado{font:normal 1rem/1.65 Consolas,'Courier New',monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(14,17,37,.7);border:1px solid rgba(160,170,204,.25);border-radius:8px;padding:1rem;color:#f1f5ff}
+.diagnostico-opciones{border:0;padding:0;margin:1rem 0;display:grid;gap:.7rem;min-width:0}
+.diagnostico-opcion{display:flex;align-items:flex-start;gap:.75rem;border:1px solid rgba(160,170,204,.35);border-radius:8px;padding:.85rem;cursor:pointer}
+.diagnostico-opcion.marcada{border-color:#46d0bf;background:rgba(70,208,191,.09)}
+.diagnostico-opcion input{margin-top:.25rem;accent-color:#46d0bf;flex:none}
+.diagnostico-acciones{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:1rem 0}
+.diagnostico-bloques{display:grid;gap:.7rem;margin:1.5rem 0}
+.diagnostico-ayuda{font-size:.9rem;opacity:.75}
+.diagnostico-confirmar{border:1px solid rgba(160,170,204,.3);padding:1rem;border-radius:8px;margin-top:1rem}
+.codephy-invitacion{margin:1.3rem 0;padding:1.3rem;border:1px solid rgba(70,208,191,.5);border-radius:10px;background:rgba(70,208,191,.06)}
+.codephy-invitacion p{margin:.5rem 0}
+.codephy-resumen{margin:1.2rem 0;padding:1.1rem;border:1px solid rgba(160,170,204,.25);border-radius:10px}
+.codephy-resumen p{margin:.4rem 0}
+.codephy-restablecer{margin:.5rem 0;align-self:flex-start}
+.codephy-completada{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:650px){.diagnostico-opcion{padding:.65rem}.diagnostico-acciones .boton{width:100%;text-align:center}.diagnostico-tarjeta{padding:1rem}}
+
+/* CodePhy v0.13.0: datos locales y privacidad */
+.mis-datos{max-width:920px;margin-inline:auto}
+.mis-datos-panel{margin:1.1rem 0;padding:clamp(1rem,3vw,1.7rem)}
+.mis-datos-panel ul{line-height:1.9}
+.mis-datos-panel .boton{max-width:100%;white-space:normal}
+.boton-peligro{border-color:#d7818a!important;color:#f8c1c6!important}
+.boton-peligro:hover{background:rgba(215,129,138,.13)}
+
+/* Invitación opcional de primera visita */
+.invitacion-modal{color:#f4e6ff;background:#1e1632;border:2px solid #bb85e2;border-radius:12px;width:min(520px,calc(100% - 2rem));max-height:90dvh;padding:1.5rem;box-shadow:0 20px 80px #0009}
+.invitacion-modal::backdrop{background:#080512bf}
+.invitacion-modal h2{color:#ffe4a6;margin:.35rem 0}
+.invitacion-cerrar{float:right;border:1px solid #8065a5;background:#2e2242;color:#fff;min-height:44px;min-width:44px;cursor:pointer}
+.invitacion-opciones{display:grid;gap:.75rem;margin-top:1.2rem}
+.invitacion-opciones .boton{justify-content:center;text-align:center;min-height:44px}
+.invitacion-despues{background:transparent!important;border-color:transparent!important;text-decoration:underline}
+.diagnostico-pregunta{font-size:1.05rem;color:#f4edfd}
+.diagnostico-repaso{margin:1rem 0}.diagnostico-repaso article{margin:.65rem 0}
+@media(max-width:600px){.invitacion-modal{margin:auto 0 0;max-width:none;width:100%;max-height:90dvh;overflow-y:auto;border-radius:16px 16px 0 0;padding-bottom:calc(1.4rem + env(safe-area-inset-bottom))}}

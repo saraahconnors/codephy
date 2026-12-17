@@ -1,20 +1,25 @@
 // CodePhy v0.5.4: Pyodide: Matplotlib estándar, FuncAnimation y curvas interactivas.
-const CDN = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+const CDN = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
 let pythonPromise;
 let queue = Promise.resolve();
 const uploaded = new Set();
-const status = (message) => self.postMessage({ type: 'status', message });
+const status = (message) => self.postMessage({ type: "status", message });
 
 async function getPython() {
   if (!pythonPromise) {
-    status('Precargando Python…');
+    status("Precargando Python…");
     pythonPromise = (async () => {
-      const { loadPyodide } = await import(/* @vite-ignore */ `${CDN}pyodide.mjs`);
+      const { loadPyodide } = await import(
+        /* @vite-ignore */ `${CDN}pyodide.mjs`
+      );
       const python = await loadPyodide({ indexURL: CDN });
-      status('Python listo');
-      self.postMessage({ type: 'ready' });
+      status("Python listo");
+      self.postMessage({ type: "ready" });
       return python;
-    })().catch(error => { pythonPromise = null; throw error; });
+    })().catch((error) => {
+      pythonPromise = null;
+      throw error;
+    });
   }
   return pythonPromise;
 }
@@ -23,70 +28,124 @@ async function prepare(code) {
   const python = await getPython();
   const needsMatplotlib = /\b(?:matplotlib|pylab)\b/.test(code);
   if (needsMatplotlib) {
-    status('Preparando Matplotlib…');
-    await python.loadPackage('matplotlib');
+    status("Preparando Matplotlib…");
+    await python.loadPackage("matplotlib");
   } else if (/\bnumpy\b/.test(code)) {
-    status('Preparando NumPy…');
-    await python.loadPackage('numpy');
+    status("Preparando NumPy…");
+    await python.loadPackage("numpy");
   }
   await python.loadPackagesFromImports(code);
   return { python, needsMatplotlib };
 }
 
 function safeCsvName(name) {
-  const clean = String(name || '').replace(/[^a-zA-Z0-9_.-]/g, '_');
-  if (!clean.toLowerCase().endsWith('.csv') || clean === '.' || clean === '..' || clean.length > 100) throw new Error('Nombre CSV no válido.');
+  const clean = String(name || "").replace(/[^a-zA-Z0-9_.-]/g, "_");
+  if (
+    !clean.toLowerCase().endsWith(".csv") ||
+    clean === "." ||
+    clean === ".." ||
+    clean.length > 100
+  )
+    throw new Error("Nombre CSV no válido.");
   return clean;
 }
-async function handle({ type, code = '', id, name, bytes, required, inputs = [], staticPlots = false }) {
-  if (type === 'upload') {
+async function handle({
+  type,
+  code = "",
+  id,
+  name,
+  bytes,
+  required,
+  inputs = [],
+  staticPlots = false,
+}) {
+  if (type === "upload") {
     try {
       const filename = safeCsvName(name);
-      if (!bytes || bytes.byteLength > 1024 * 1024) throw new Error('CSV demasiado grande (máximo 1 MB).');
+      if (!bytes || bytes.byteLength > 1024 * 1024)
+        throw new Error("CSV demasiado grande (máximo 1 MB).");
       const python = await getPython();
       if (required && filename !== required.nombre) {
-        throw new Error(`Esta actividad requiere ${required.nombre}; seleccionaste ${filename}.`);
+        throw new Error(
+          `Esta actividad requiere ${required.nombre}; seleccionaste ${filename}.`,
+        );
       }
       const raw = new Uint8Array(bytes);
-      const decoded = new TextDecoder('utf-8', { fatal: true }).decode(raw).replace(/^\uFEFF/, '');
-      const lines = decoded.split(/\r?\n/).filter(line => line.trim());
-      if (!lines.length) throw new Error('El archivo CSV está vacío.');
-      const columns = lines[0].split(',').map(x => x.trim());
-      if (required && (columns.length !== required.columnas.length || columns.some((x, i) => x !== required.columnas[i]))) {
-        throw new Error(`Columnas esperadas: ${required.columnas.join(', ')}.`);
+      const decoded = new TextDecoder("utf-8", { fatal: true })
+        .decode(raw)
+        .replace(/^\uFEFF/, "");
+      const lines = decoded.split(/\r?\n/).filter((line) => line.trim());
+      if (!lines.length) throw new Error("El archivo CSV está vacío.");
+      const columns = lines[0].split(",").map((x) => x.trim());
+      if (
+        required &&
+        (columns.length !== required.columnas.length ||
+          columns.some((x, i) => x !== required.columnas[i]))
+      ) {
+        throw new Error(`Columnas esperadas: ${required.columnas.join(", ")}.`);
       }
-      if (required && lines.length - 1 < required.minimoFilas) throw new Error('El archivo no contiene suficientes mediciones.');
+      if (required && lines.length - 1 < required.minimoFilas)
+        throw new Error("El archivo no contiene suficientes mediciones.");
       if (required) {
         for (let i = 1; i < lines.length; i++) {
-          const cells = lines[i].split(',');
-          if (cells.length !== columns.length || cells.some(value => !value.trim() || !Number.isFinite(Number(value)))) {
-            throw new Error(`Fila ${i + 1} inválida: se esperan ${columns.length} valores numéricos.`);
+          const cells = lines[i].split(",");
+          if (
+            cells.length !== columns.length ||
+            cells.some(
+              (value) => !value.trim() || !Number.isFinite(Number(value)),
+            )
+          ) {
+            throw new Error(
+              `Fila ${i + 1} inválida: se esperan ${columns.length} valores numéricos.`,
+            );
           }
         }
       }
       python.FS.writeFile(`/home/pyodide/${filename}`, raw);
       uploaded.add(filename);
-      self.postMessage({ type: 'uploaded', name: filename, rows: lines.length - 1, columns });
+      self.postMessage({
+        type: "uploaded",
+        name: filename,
+        rows: lines.length - 1,
+        columns,
+      });
     } catch (error) {
-      self.postMessage({ type: 'upload-error', message: `No se pudo cargar el CSV: ${String(error.message || error)}` });
+      self.postMessage({
+        type: "upload-error",
+        message: `No se pudo cargar el CSV: ${String(error.message || error)}`,
+      });
     }
     return;
   }
-  if (type === 'warmup') { await getPython(); return; }
-  if (type === 'prepare') {
-    try { await prepare(String(code)); self.postMessage({ type: 'prepared', id }); }
-    catch (error) { self.postMessage({ type: 'prepare-error', id, message: String(error?.message ?? error) }); }
+  if (type === "warmup") {
+    await getPython();
     return;
   }
-  if (type !== 'run') return;
+  if (type === "prepare") {
+    try {
+      await prepare(String(code));
+      self.postMessage({ type: "prepared", id });
+    } catch (error) {
+      self.postMessage({
+        type: "prepare-error",
+        id,
+        message: String(error?.message ?? error),
+      });
+    }
+    return;
+  }
+  if (type !== "run") return;
   try {
     const { python, needsMatplotlib } = await prepare(String(code));
-    status('Ejecutando código…');
-    python.globals.set('_codephy_source', String(code));
-    python.globals.set('_codephy_inputs_json', JSON.stringify(Array.isArray(inputs) ? inputs.map(String) : []));
-    python.globals.set('_codephy_uploaded', Array.from(uploaded));
-    python.globals.set('_codephy_plot_enabled', needsMatplotlib);
-    python.globals.set('_codephy_static_plots', Boolean(staticPlots));
+    status("Ejecutando código…");
+    python.globals.set("_codephy_source", String(code));
+    python.globals.set(
+      "_codephy_inputs_json",
+      JSON.stringify(Array.isArray(inputs) ? inputs.map(String) : []),
+    );
+    python.globals.set("_codephy_uploaded", Array.from(uploaded));
+    python.globals.set("_codephy_plot_enabled", needsMatplotlib);
+    python.globals.set("_codephy_static_plots", Boolean(staticPlots));
     const raw = await python.runPythonAsync(`
 import io, json, traceback, contextlib, base64, os, math
 os.environ['MPLBACKEND'] = 'Agg'
@@ -206,15 +265,37 @@ json.dumps({'stdout': _cp_out.getvalue()[:20000],
             'errorDetail': _cp_error_detail[:12000] if _cp_error_detail else None,
             'plots': _cp_plots, 'frames': _cp_frames, 'charts': _cp_charts, 'files': _cp_files})
 `);
-    self.postMessage({ type: 'result', id, ...JSON.parse(raw) });
+    const result = JSON.parse(raw);
+
+
+    self.postMessage({ type: "result", id, ...result });
   } catch (error) {
-    self.postMessage({ type: 'result', id, stdout: '', error: String(error?.stack ?? error), plots: [], frames: [], charts: [] });
+    self.postMessage({
+      type: "result",
+      id,
+      stdout: "",
+      error: String(error?.stack ?? error),
+      plots: [],
+      frames: [],
+      charts: [],
+    });
   }
 }
 
 self.onmessage = ({ data }) => {
-  queue = queue.then(() => handle(data)).catch(error => {
-    if (data?.type === 'run') self.postMessage({ type: 'result', id: data.id, stdout: '', error: String(error), plots: [], frames: [], charts: [] });
-    else status('Error al preparar Python; revisa la conexión');
-  });
+  queue = queue
+    .then(() => handle(data))
+    .catch((error) => {
+      if (data?.type === "run")
+        self.postMessage({
+          type: "result",
+          id: data.id,
+          stdout: "",
+          error: String(error),
+          plots: [],
+          frames: [],
+          charts: [],
+        });
+      else status("Error al preparar Python; revisa la conexión");
+    });
 };

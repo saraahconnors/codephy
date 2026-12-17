@@ -3,16 +3,17 @@ import PixelIcon from './PixelIcon.jsx';
 import EjemploEjecutable from './EjemploEjecutable.jsx';
 import MathEquation from './MathEquation.jsx';
 import { lecciones } from '../data/lecciones/index.js';
-import { precargarPythonLecciones } from '../lib/pythonLessonRuntime.js';
 import TextoLegible from './TextoLegible.jsx';
+import { registrarVisita, leccionesCompletadas, marcarLeccion } from '../lib/progresoLocal.js';
 import { sintaxisPorLeccion } from '../data/sintaxis.js';
+import { opcionesMezcladas } from '../lib/opciones.js';
 
 function Pregunta({ bloque, onComprobar }) {
   const [respuesta, setRespuesta] = useState('');
   const acierto = Number(respuesta) === bloque.correcta;
   return <div className="pregunta-leccion">
     <fieldset className="opciones-leccion"><legend><TextoLegible texto={bloque.enunciado || 'Predice el resultado'}/></legend>
-      {bloque.opciones.map((texto,i) => <label className="opcion-leccion" key={i}>
+      {opcionesMezcladas(bloque).map(({texto,indice:i}) => <label className="opcion-leccion" key={i}>
         <input type="radio" name={bloque.id} checked={respuesta===String(i)} onChange={()=>{setRespuesta(String(i));onComprobar?.();}} /><TextoLegible texto={texto}/>
       </label>)}
     </fieldset>
@@ -33,7 +34,8 @@ function Bloque({ bloque, prediccion }) {
   }
 }
 export default function LessonPage({ leccion }) {
-  useEffect(() => { precargarPythonLecciones(); }, []);
+  const [terminada, setTerminada] = useState(() => leccionesCompletadas().includes(leccion.id));
+  useEffect(() => { registrarVisita(leccion.id); }, [leccion.id]);
   const unidadNumero = Number(leccion.numero.split('.')[0]);
   const unidadRuta = `#/unidad/${leccion.unidadId}`;
   const unidadNombre = leccion.modulo;
@@ -45,6 +47,7 @@ export default function LessonPage({ leccion }) {
     <div className="leccion-encabezado"><div><p className="etiqueta">UNIDAD {unidadNumero} · LECCIÓN {leccion.numero}</p><h1>{leccion.titulo}</h1><p className="leccion-subtitulo">{leccion.subtitulo}</p>
       <div className="metadatos"><span>Programación · {leccion.dificultadProgramacion}</span><span>Física · {leccion.dificultadFisica}</span></div></div>
       <PixelIcon name={leccion.icono || "python-intro"} size={82}/></div>
+    <details className="indice-movil"><summary>En esta lección · Ver secciones</summary><nav aria-label="Secciones de la lección">{leccion.secciones.map(sec=><a key={sec.id} href={`#${sec.id}`} onClick={e=>{e.preventDefault();document.getElementById(sec.id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>{sec.titulo}</a>)}</nav></details>
     <div className="leccion-columnas"><div className="leccion-cuerpo">
       <section id="objetivos" className="leccion-panel objetivos"><p className="etiqueta">OBJETIVOS</p><h2>Al terminar podrás…</h2><ul>{leccion.objetivos.map((objetivo,i)=><li key={i}>{objetivo}</li>)}</ul></section>
       {leccion.secciones.map(seccion => {
@@ -71,8 +74,10 @@ export default function LessonPage({ leccion }) {
           </div> : dibujarBloques(bloquesConIndice)}
         </section>;
       })}
-      <div className="leccion-cierre"><strong>✓ Lección terminada · {leccion.numero}</strong><p>Has llegado al final de esta lección. Puedes continuar al siguiente tema o regresar a practicar los ejercicios cuando lo necesites.</p>
+      <div className="leccion-cierre"><strong>{terminada ? "✓ Lección completada" : "Fin de la lección"} · {leccion.numero}</strong><p>Has llegado al final de esta lección. Puedes continuar al siguiente tema o regresar a practicar los ejercicios cuando lo necesites.</p>
+        <div className="codephy-completada"><button type="button" className="boton" aria-pressed={terminada} onClick={() => { marcarLeccion(leccion.id, !terminada); setTerminada(!terminada); }}>{terminada ? "✓ Marcada como completada · Desmarcar" : "Marcar lección como completada"}</button></div>
         <div className="leccion-navegacion">{anterior ? <a className="boton" href={`#/leccion/${anterior.id}`}>← {anterior.numero}</a> : <a className="boton" href={unidadRuta}>← Unidad {unidadNumero}</a>}{siguiente ? <a className="boton boton-principal" href={`#/leccion/${siguiente.id}`}>Siguiente · {siguiente.numero} →</a> : <a className="boton boton-principal" href={unidadRuta}>Ver unidad →</a>}</div>
+        <p className="leccion-feedback"><a href={`mailto:codephy.lab@gmail.com?subject=${encodeURIComponent('Comentario sobre CodePhy · '+leccion.numero+' '+leccion.titulo)}`}>¿Algo no funcionó? Envíanos un comentario sobre esta lección.</a></p>
       </div>
     </div><aside className="leccion-lateral" aria-label="Contenido de esta lección"><div className="leccion-indice"><p className="etiqueta">EN ESTA LECCIÓN</p><a href="#objetivos" onClick={e=>{e.preventDefault();document.getElementById('objetivos')?.scrollIntoView({behavior:'smooth'});}}>Objetivos</a>{leccion.secciones.map(sec=><a key={sec.id} href={`#${sec.id}`} onClick={e=>{e.preventDefault();document.getElementById(sec.id)?.scrollIntoView({behavior:'smooth'});}}>{sec.titulo}</a>)}</div></aside></div>
   </article>;

@@ -1,6 +1,4 @@
-// Contenido demostrativo para comprobar la interfaz.
-// Coloca en colabUrl el enlace compartido al notebook/celda correspondiente.
-// Mientras sea vacío, el botón indicará «Colab pendiente».
+// Programas introductorios que complementan las propuestas de las lecciones.
 
 export const modulos = [
   "Fundamentos de Python",

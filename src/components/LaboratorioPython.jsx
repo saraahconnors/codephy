@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import AnimacionPython from './AnimacionPython.jsx';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const muestras = [
   { titulo: 'Energía cinética', categoria: 'Python básico', codigo: `masa = 2.0\nvelocidad = 3.0\nenergia = 0.5 * masa * velocidad**2\nprint(f"Energía cinética: {energia:.2f} J")` },
@@ -144,26 +145,7 @@ function descargarBase64(nombre, contenido) {
 }
 const makeWorker = () => new Worker(new URL('../workers/python.worker.js', import.meta.url), { type: 'module' });
 
-function Animacion({ frames }) {
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [fps, setFps] = useState(5);
-  useEffect(() => { setFrame(0); setPlaying(false); }, [frames]);
-  useEffect(() => {
-    if (!playing || !frames.length) return undefined;
-    const timer = setInterval(() => setFrame(v => (v + 1) % frames.length), 1000 / fps);
-    return () => clearInterval(timer);
-  }, [playing, fps, frames]);
-  return <div className="laboratorio-animacion">
-    <h3>Animación generada por Python</h3>
-    <img src={`data:image/png;base64,${frames[frame]}`} alt={`Fotograma ${frame + 1} de ${frames.length}`} />
-    <div className="laboratorio-controles">
-      <button type="button" className="boton" onClick={() => setPlaying(v => !v)}>{playing ? 'Ⅱ Pausar' : '▶ Reproducir'}</button>
-      <label>Fotograma {frame + 1}/{frames.length}<input type="range" min="0" max={frames.length - 1} value={frame} onChange={e => { setPlaying(false); setFrame(Number(e.target.value)); }} /></label>
-      <label>Velocidad <select value={fps} onChange={e => setFps(Number(e.target.value))}><option value="2">2 fps</option><option value="5">5 fps</option><option value="10">10 fps</option></select></label>
-    </div>
-  </div>;
-}
+
 
 function GraficaInteractiva({ chart }) {
   const [zoom, setZoom] = useState(1);
@@ -236,7 +218,7 @@ export default function LaboratorioPython() {
   const indexRef = useRef(0);
   const runAfterUploadRef = useRef(null);
 
-  function connectWorker(worker) {
+  const connectWorker = useCallback((worker) => {
     worker.onmessage = ({ data }) => {
       if (workerRef.current !== worker) return;
       if (data.type === 'ready') setReady(true);
@@ -276,18 +258,18 @@ export default function LaboratorioPython() {
       workerRef.current = null;
       event.preventDefault();
     };
-  }
-  function newWorker() {
+  }, []);
+  const newWorker = useCallback(() => {
     const worker = makeWorker();
     workerRef.current = worker;
     connectWorker(worker);
     worker.postMessage({ type: 'warmup' });
     return worker;
-  }
+  }, [connectWorker]);
   useEffect(() => {
     const worker = newWorker();
     return () => { worker.terminate(); if (workerRef.current === worker) workerRef.current = null; };
-  }, []);
+  }, [newWorker]);
   function restart(message = 'Reiniciando Python…') {
     runIdRef.current += 1;
     workerRef.current?.terminate();
@@ -305,7 +287,7 @@ export default function LaboratorioPython() {
     const worker = newWorker();
     worker.postMessage({ type: 'prepare', code });
   }
-  function startRun(source) {
+  const startRun = useCallback((source) => {
     if (isRunningRef.current || !source.trim()) return;
     isRunningRef.current = true;
     setRunning(true);
@@ -316,8 +298,11 @@ export default function LaboratorioPython() {
     startedRef.current = performance.now();
     const worker = workerRef.current || newWorker();
     worker.postMessage({ type: 'run', id, code: source });
-  }
-  runAfterUploadRef.current = () => startRun(code);
+  }, [newWorker]);
+  useEffect(() => {
+    runAfterUploadRef.current = () => startRun(code);
+    return () => { runAfterUploadRef.current = null; };
+  }, [code, startRun]);
   function run() {
     if (isRunningRef.current || !code.trim()) return;
     const req = muestras[index].requiere;
@@ -441,7 +426,7 @@ export default function LaboratorioPython() {
         </div>}
         {result.error && <pre className="laboratorio-error"><samp>{result.error}</samp></pre>}
         {result.plots?.map((plot, i) => <figure className="laboratorio-grafica" key={i}><img src={`data:image/png;base64,${plot}`} alt={`Gráfica ${i + 1} generada por Python`} /><figcaption>Gráfica {i + 1} · Matplotlib</figcaption></figure>)}
-        {!!result.frames?.length && <Animacion frames={result.frames} />}
+        {!!result.frames?.length && <AnimacionPython frames={result.frames} />}
         {result.charts?.map((chart, i) => <GraficaInteractiva chart={chart} key={i} />)}
         {!result.stdout && !result.error && !result.plots?.length && !result.frames?.length && !result.charts?.length && !result.files?.length && <p>El programa terminó sin producir resultados visibles.</p>}
       </> : <p>Ejecuta el programa para visualizar los resultados.</p>}

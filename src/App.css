@@ -250,3 +250,33 @@
 .galeria-filtros input:focus-visible,.galeria-filtros select:focus-visible{outline:2px solid #58e5cb;outline-offset:2px}
 .galeria-contador,.galeria-metadatos{color:var(--texto-secundario);font-size:.9rem}
 @media(max-width:680px){.galeria-filtros{grid-template-columns:1fr}}
+
+/* Auditoría UX v0.14.0: galerías y edición en dispositivos táctiles */
+.galeria-filtros{display:flex;gap:1rem;flex-wrap:wrap;margin:1.2rem 0 1.5rem}
+.galeria-filtros label{display:grid;gap:.35rem;flex:1 1 220px;font-size:.95rem}
+.galeria-filtros input,.galeria-filtros select{min-height:44px;padding:.65rem;background:#171526;color:#f1eaff;border:1px solid #9e83b7;border-radius:4px;font:inherit}
+.editor-simbolos{display:flex;gap:.35rem;overflow-x:auto;margin:.6rem 0;padding-bottom:.3rem;scrollbar-width:thin}
+.editor-simbolos button{min-width:42px;min-height:42px;border:1px solid #8873ae;background:#29203f;color:#f6e2ab;font:600 16px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;flex:0 0 auto}
+.editor-simbolos button:focus-visible{outline:2px solid #f5d372}
+.editor-ayuda{font-size:.87rem;color:#d7c3e5;margin:.2rem 0 .6rem}
+.ejemplo-editor,.terminal-fila input{font-family:ui-monospace,'SFMono-Regular',Menlo,'Roboto Mono','DejaVu Sans Mono',Consolas,monospace}
+.indice-movil{display:none;padding:.8rem;margin:1rem 0;border:1px solid #8065a5;background:#261b3b}
+.indice-movil summary{cursor:pointer}
+.indice-movil nav{display:grid;gap:.55rem;margin-top:.8rem}
+.progreso-unidad{margin-bottom:.35rem}
+progress.progreso-unidad{display:block;width:100%;max-width:600px;height:12px;margin-bottom:1.4rem;accent-color:#6bdfcf}
+@media(max-width:1099px){.indice-movil{display:block}}
+@media(max-width:720px){.ejemplo-editor,.terminal-fila input{font-size:16px!important;line-height:1.55}.ejemplo-editor{min-height:150px}.ejemplo-ayuda,.reto-aclaracion,.diagnostico-ayuda{font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.ruta-unidades{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1rem;margin:1.5rem 0}
+.ruta-unidad{display:flex;align-items:flex-start;gap:1rem;margin:0;min-width:0}
+.ruta-unidad>div{min-width:0;flex:1}
+.ruta-unidad h2{font-size:1.1rem;margin:.25rem 0 .5rem;color:#f5da98}
+.ruta-unidad p:not(.etiqueta){font-size:.9rem;line-height:1.5}
+.ruta-unidad .pixel-icon{flex:none}
+.ruta-unidad progress{width:100%;height:9px;accent-color:#6bdfcf;display:block;margin:.45rem 0 .8rem}
+.demo-portada{max-width:740px;margin:1.6rem auto}
+.demo-portada .ejemplo-ejecutable{margin:.6rem 0}
+.ejemplo-error-ayuda{font-size:.92rem;border-left:3px solid #f1ae9b;padding:.6rem .75rem;color:#ffdbce}
+@media(max-width:600px){.ruta-unidades{grid-template-columns:1fr}.ruta-unidad{gap:.6rem;padding:.9rem}.ruta-unidad .pixel-icon{width:38px;height:38px}}
